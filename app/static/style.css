@@ -169,6 +169,7 @@ table {
 th,
 td {
     text-align: left;
+    vertical-align: middle;
     padding: 0.75rem;
     border-bottom: 1px solid var(--border);
 }
@@ -181,10 +182,22 @@ th {
     letter-spacing: 0.03em;
 }
 
+.student-count {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 0.2rem;
+}
+
+.actions-col {
+    text-align: right;
+    white-space: nowrap;
+}
+
 .actions {
-    display: flex;
+    display: inline-flex;
     gap: 0.5rem;
     align-items: center;
+    justify-content: flex-end;
 }
 
 .inline-form {

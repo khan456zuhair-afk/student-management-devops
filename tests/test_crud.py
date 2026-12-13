@@ -30,7 +30,7 @@ def test_health_endpoint(client):
 
     assert response.status_code == 200
     payload = response.get_json()
-    assert payload == {"status": "ok", "database": "connected", "version": "1.0"}
+    assert payload == {"status": "ok", "database": "connected", "version": "1.1"}
 
 
 def test_add_student_persists_in_database(app, client):
@@ -75,7 +75,8 @@ def test_view_students_displays_database_records(app, client):
     assert b"CS-101" in response.data
     assert b"Sara Ahmed" in response.data
     assert b"CS-102" in response.data
-    assert b"v1.0" in response.data
+    assert b"Total Students: <strong>2</strong>" in response.data
+    assert b"v1.1" in response.data
 
 
 def test_update_student_updates_database(app, client):
