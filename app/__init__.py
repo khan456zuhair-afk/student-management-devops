@@ -12,7 +12,9 @@ def _resolve_database_url() -> str:
     database_url = os.environ.get("DATABASE_URL", "").strip()
     if database_url:
         if database_url.startswith("postgres://"):
-            return database_url.replace("postgres://", "postgresql://", 1)
+            return database_url.replace("postgres://", "postgresql+psycopg2://", 1)
+        if database_url.startswith("postgresql://"):
+            return database_url.replace("postgresql://", "postgresql+psycopg2://", 1)
         return database_url
 
     base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
@@ -40,7 +42,9 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     app.register_blueprint(bp)
 
-    with app.app_context():
-        db.create_all()
+    # Workers set SKIP_DB_CREATE_ALL=1 after single-process schema initialization
+    if os.environ.get("SKIP_DB_CREATE_ALL") != "1":
+        with app.app_context():
+            db.create_all()
 
     return app
