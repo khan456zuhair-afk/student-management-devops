@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+.env
+.env.*
+!.env.example
+*.db
+instance
+__pycache__
+*.py[cod]
+.pytest_cache
+.flake8
+pytest.ini
+requirements-dev.txt
+tests
+README.md
