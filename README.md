@@ -26,3 +26,20 @@ A university DevOps assignment implementing a Student Management System with Pyt
    ```powershell
    python run.py
    ```
+   Then open `http://127.0.0.1:5000` in your browser (health check available at `http://127.0.0.1:5000/health`).
+
+## Running Tests and Linting
+
+1. Install development dependencies (includes `pytest` and `flake8`):
+   ```powershell
+   pip install -r requirements-dev.txt
+   ```
+2. Run the test suite (uses an isolated in-memory SQLite database):
+   ```powershell
+   pytest -v
+   ```
+3. Run code style checks:
+   ```powershell
+   flake8
+   ```
+
