@@ -1,6 +1,6 @@
 # Student Management DevOps
 
-A university DevOps assignment implementing a Student Management System with Python and Flask (`v1.0`).
+A university DevOps assignment implementing a Student Management System with Python and Flask (`v1.1`).
 
 ## Features
 
@@ -48,8 +48,8 @@ A university DevOps assignment implementing a Student Management System with Pyt
 ### Single Container (SQLite)
 
 ```powershell
-docker build -t student-management:1.0 .
-docker run -d --name sms-single -p 8080:5000 -e DATABASE_URL=sqlite:////tmp/students.db student-management:1.0
+docker build -t student-management:1.1 .
+docker run -d --name sms-single -p 8080:5000 -e DATABASE_URL=sqlite:////tmp/students.db student-management:1.1
 ```
 
 Check health at `http://localhost:8080/health`, and remove the container with `docker rm -f sms-single`.
@@ -63,5 +63,31 @@ Check health at `http://localhost:8080/health`, and remove the container with `d
    ```
 3. Access the app at `http://localhost:5000` and health check at `http://localhost:5000/health`.
 4. View status/logs with `docker compose ps` and `docker compose logs web`.
+
+## Deploying Locally with Ansible (WSL Ubuntu)
+
+1. Open WSL Ubuntu from PowerShell:
+   ```powershell
+   wsl -d Ubuntu
+   ```
+2. Install Ansible inside WSL Ubuntu if not already installed:
+   ```bash
+   sudo apt update && sudo apt install -y ansible
+   ```
+3. Change into the `ansible` directory (quote the path because of spaces and `#`) and verify syntax:
+   ```bash
+   cd "/mnt/c/Users/dkat/Desktop/devops assi#2/student-management-devops/ansible"
+   ansible-playbook -i inventory.ini playbook.yml --syntax-check
+   ```
+4. Run the playbook (first run installs prerequisites and deploys to `~/sms-deploy`; second run confirms idempotency):
+   ```bash
+   ansible-playbook -i inventory.ini playbook.yml --ask-become-pass
+   ansible-playbook -i inventory.ini playbook.yml --ask-become-pass
+   ```
+5. Verify the deployment:
+   ```bash
+   ls -la ~/sms-deploy
+   ```
+
 
 
