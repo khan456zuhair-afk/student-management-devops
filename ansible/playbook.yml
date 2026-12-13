@@ -1,0 +1,126 @@
+---
+- name: Deploy Student Management System locally in WSL Ubuntu
+  hosts: local
+  gather_facts: true
+
+  vars:
+    project_root: "{{ playbook_dir | dirname }}"
+    deploy_dir: "{{ ansible_env.HOME }}/sms-deploy"
+    sms_flask_env: production
+    sms_database_url: "sqlite:///{{ deploy_dir }}/students.db"
+    sms_port: 5000
+
+  tasks:
+    - name: Install python3-venv and python3-pip
+      ansible.builtin.apt:
+        name:
+          - python3-venv
+          - python3-pip
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      become: true
+
+    - name: Ensure deployment directory exists
+      ansible.builtin.file:
+        path: "{{ deploy_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy requirements.txt and run.py to deployment directory
+      ansible.builtin.copy:
+        src: "{{ project_root }}/{{ item }}"
+        dest: "{{ deploy_dir }}/{{ item }}"
+        mode: "0644"
+      loop:
+        - requirements.txt
+        - run.py
+
+    - name: Ensure target app root directory exists
+      ansible.builtin.file:
+        path: "{{ deploy_dir }}/app"
+        state: directory
+        mode: "0755"
+
+    - name: Find application subdirectories excluding __pycache__
+      ansible.builtin.find:
+        paths: "{{ project_root }}/app"
+        recurse: true
+        file_type: directory
+      register: app_dirs
+
+    - name: Ensure application subdirectories exist without __pycache__
+      ansible.builtin.file:
+        path: "{{ deploy_dir }}/app/{{ item.path | replace(project_root ~ '/app/', '') }}"
+        state: directory
+        mode: "0755"
+      loop: "{{ app_dirs.files | rejectattr('path', 'search', '__pycache__') | list }}"
+      loop_control:
+        label: "{{ item.path | replace(project_root ~ '/app/', '') }}"
+
+    - name: Find application source files excluding __pycache__
+      ansible.builtin.find:
+        paths: "{{ project_root }}/app"
+        recurse: true
+        file_type: file
+        excludes:
+          - "*.pyc"
+          - "*.pyo"
+      register: app_files
+
+    - name: Copy application source files without __pycache__
+      ansible.builtin.copy:
+        src: "{{ item.path }}"
+        dest: "{{ deploy_dir }}/app/{{ item.path | replace(project_root ~ '/app/', '') }}"
+        mode: "0644"
+      loop: "{{ app_files.files | rejectattr('path', 'search', '__pycache__') | list }}"
+      loop_control:
+        label: "{{ item.path | replace(project_root ~ '/app/', '') }}"
+
+    - name: Create virtualenv and install requirements
+      ansible.builtin.pip:
+        requirements: "{{ deploy_dir }}/requirements.txt"
+        virtualenv: "{{ deploy_dir }}/.venv"
+        virtualenv_command: python3 -m venv
+
+    - name: Check if .env already exists
+      ansible.builtin.stat:
+        path: "{{ deploy_dir }}/.env"
+      register: env_file_stat
+
+    - name: Read existing .env to preserve SECRET_KEY across runs
+      ansible.builtin.slurp:
+        src: "{{ deploy_dir }}/.env"
+      register: existing_env_raw
+      when: env_file_stat.stat.exists
+      no_log: true
+
+    - name: Extract existing SECRET_KEY if present
+      ansible.builtin.set_fact:
+        existing_secret_key: >-
+          {{
+            (existing_env_raw.content | b64decode)
+            | regex_findall('(?m)^SECRET_KEY=([^\r\n]+)')
+            | first
+            | default('', true)
+            | trim
+          }}
+      when: env_file_stat.stat.exists
+      no_log: true
+
+    - name: Set SECRET_KEY (reuse existing or generate new)
+      ansible.builtin.set_fact:
+        sms_secret_key: >-
+          {{
+            (existing_secret_key | default('', true))
+            if (existing_secret_key | default('', true) | length > 0)
+            else lookup('ansible.builtin.password', '/dev/null chars=ascii_letters,digits length=48')
+          }}
+      no_log: true
+
+    - name: Generate .env from template with mode 0600
+      ansible.builtin.template:
+        src: env.j2
+        dest: "{{ deploy_dir }}/.env"
+        mode: "0600"
+      no_log: true
