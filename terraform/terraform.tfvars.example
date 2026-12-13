@@ -1,0 +1,8 @@
+network_name       = "sms-tf-network"
+volume_name        = "sms-tf-postgres-data"
+container_name     = "sms-tf-db"
+postgres_image     = "postgres:17-alpine"
+postgres_host_port = 5434
+postgres_db        = "student_management_tf"
+postgres_user      = "sms_tf_user"
+postgres_password  = "replace-with-strong-password"
