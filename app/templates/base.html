@@ -9,9 +9,10 @@
 <body>
     <header>
         <div class="nav-container">
-            <a class="brand" href="/">Student Management System</a>
+            <a class="brand" href="{{ url_for('main.index') }}">Student Management System</a>
             <nav>
-                {% block nav %}{% endblock %}
+                <a class="btn btn-secondary btn-sm" href="{{ url_for('main.index') }}">All Students</a>
+                <a class="btn btn-primary btn-sm" href="{{ url_for('main.add_student') }}">Add Student</a>
             </nav>
         </div>
     </header>
