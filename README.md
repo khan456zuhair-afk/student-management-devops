@@ -43,3 +43,25 @@ A university DevOps assignment implementing a Student Management System with Pyt
    flake8
    ```
 
+## Running with Docker
+
+### Single Container (SQLite)
+
+```powershell
+docker build -t student-management:1.0 .
+docker run -d --name sms-single -p 8080:5000 -e DATABASE_URL=sqlite:////tmp/students.db student-management:1.0
+```
+
+Check health at `http://localhost:8080/health`, and remove the container with `docker rm -f sms-single`.
+
+### Docker Compose (Flask + PostgreSQL)
+
+1. Copy `.env.example` to `.env` and replace the placeholder `SECRET_KEY` and `POSTGRES_*` values.
+2. Start the stack:
+   ```powershell
+   docker compose up -d --build
+   ```
+3. Access the app at `http://localhost:5000` and health check at `http://localhost:5000/health`.
+4. View status/logs with `docker compose ps` and `docker compose logs web`.
+
+
