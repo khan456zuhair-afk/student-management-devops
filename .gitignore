@@ -7,3 +7,5 @@ instance/
 .pytest_cache/
 .terraform/
 *.tfstate*
+*.tfvars
+*.tfvars.json
