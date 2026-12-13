@@ -1,6 +1,6 @@
 # Student Management DevOps
 
-A university DevOps assignment implementing a Student Management System with Python and Flask (`v1.0`).
+A university DevOps assignment implementing a Student Management System with Python and Flask (`v1.1`).
 
 ## Features
 
@@ -48,8 +48,8 @@ A university DevOps assignment implementing a Student Management System with Pyt
 ### Single Container (SQLite)
 
 ```powershell
-docker build -t student-management:1.0 .
-docker run -d --name sms-single -p 8080:5000 -e DATABASE_URL=sqlite:////tmp/students.db student-management:1.0
+docker build -t student-management:1.1 .
+docker run -d --name sms-single -p 8080:5000 -e DATABASE_URL=sqlite:////tmp/students.db student-management:1.1
 ```
 
 Check health at `http://localhost:8080/health`, and remove the container with `docker rm -f sms-single`.
