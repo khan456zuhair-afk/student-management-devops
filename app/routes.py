@@ -86,3 +86,53 @@ def add_student():
         return redirect(url_for("main.index"))
 
     return render_template("add.html", form_data={})
+
+
+@bp.route("/students/<int:student_id>/edit", methods=["GET", "POST"])
+def edit_student(student_id: int):
+    """Display the edit-student form and update an existing student record."""
+    student = db.get_or_404(Student, student_id)
+
+    if request.method == "POST":
+        data, error = _parse_and_validate_student_form(
+            request.form, exclude_student_id=student.id
+        )
+        if error:
+            flash(error, "error")
+            return render_template("edit.html", student=student, form_data=request.form), 400
+
+        student.name = data["name"]
+        student.roll_number = data["roll_number"]
+        student.email = data["email"]
+        student.department = data["department"]
+        student.semester = data["semester"]
+
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash(f"A student with roll number '{data['roll_number']}' already exists.", "error")
+            return render_template("edit.html", student=student, form_data=request.form), 400
+
+        flash(f"Student '{student.name}' updated successfully.", "success")
+        return redirect(url_for("main.index"))
+
+    form_data = {
+        "name": student.name,
+        "roll_number": student.roll_number,
+        "email": student.email,
+        "department": student.department,
+        "semester": str(student.semester),
+    }
+    return render_template("edit.html", student=student, form_data=form_data)
+
+
+@bp.post("/students/<int:student_id>/delete")
+def delete_student(student_id: int):
+    """Delete a student record (POST only)."""
+    student = db.get_or_404(Student, student_id)
+    student_name = student.name
+    db.session.delete(student)
+    db.session.commit()
+    flash(f"Student '{student_name}' deleted successfully.", "success")
+    return redirect(url_for("main.index"))
